@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PontonPro — Плавучие понтоны и модули</title>
+  <style>
+    :root {
+      --navy:   #0a1628;
+      --blue:   #0d6efd;
+      --cyan:   #00c8e0;
+      --teal:   #0a9396;
+      --light:  #f0f6ff;
+      --white:  #ffffff;
+      --gray:   #6b7280;
+      --border: #e5e7eb;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #fff;
+      color: #111;
+      line-height: 1.6;
+    }
+
+    /* ── UTILITIES ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 96px 0; }
+    .section-tag {
+      display: inline-block;
+      background: rgba(13,110,253,.1);
+      color: var(--blue);
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 4px 14px; border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800; line-height: 1.2;
+      color: var(--navy);
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 17px; color: var(--gray);
+      max-width: 560px; margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 12px;
+      font-size: 15px; font-weight: 700;
+      border: none; cursor: pointer;
+      text-decoration: none; transition: all .2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff; box-shadow: 0 4px 24px rgba(13,110,253,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(13,110,253,.45); }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,.4);
+      color: #fff;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,.1); }
+    .btn-dark {
+      background: var(--navy); color: #fff;
+    }
+    .btn-dark:hover { background: #162444; transform: translateY(-2px); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(10,22,40,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav-inner {
+      display: flex; align-items: center;
+      height: 68px; gap: 40px;
+    }
+    .nav-logo {
+      font-size: 20px; font-weight: 800;
+      color: #fff; text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo .logo-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+    }
+    .nav-links {
+      display: flex; gap: 28px; list-style: none; margin-left: auto;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,.7); text-decoration: none;
+      font-size: 14px; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta { margin-left: 16px; padding: 10px 22px; font-size: 14px; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #060f1e 0%, #0a2440 50%, #0a3d5e 100%);
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding-top: 68px;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 60%, rgba(0,200,224,.15) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(13,110,253,.12) 0%, transparent 60%);
+    }
+    /* water wave */
+    .hero-wave {
+      position: absolute; bottom: 0; left: 0; right: 0;
+    }
+    .hero-content {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+      padding: 80px 0;
+    }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+    .hero-badge {
+      background: rgba(0,200,224,.15);
+      border: 1px solid rgba(0,200,224,.3);
+      color: var(--cyan); font-size: 12px; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .hero-title {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 900; line-height: 1.1;
+      color: #fff; margin-bottom: 20px;
+    }
+    .hero-title .accent {
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 18px; color: rgba(255,255,255,.65);
+      margin-bottom: 36px; max-width: 480px; line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 32px; margin-top: 48px;
+      padding-top: 36px; border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .hero-stat-val {
+      font-size: 28px; font-weight: 800; color: #fff;
+    }
+    .hero-stat-val span { color: var(--cyan); }
+    .hero-stat-label { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 2px; }
+
+    /* hero visual */
+    .hero-visual {
+      position: relative; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .pontoon-illustration {
+      width: 100%; max-width: 500px;
+      aspect-ratio: 4/3;
+      position: relative;
+    }
+    /* Animated water */
+    .water-body {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 45%; background: linear-gradient(180deg, rgba(0,150,200,.4), rgba(0,80,140,.7));
+      border-radius: 0 0 24px 24px;
+      overflow: hidden;
+    }
+    .water-surface {
+      position: absolute; top: 0; left: -100%; right: -100%;
+      height: 20px;
+      background: linear-gradient(90deg,
+        transparent 0%, rgba(0,200,224,.6) 25%,
+        transparent 50%, rgba(0,200,224,.6) 75%, transparent 100%);
+      animation: wave 3s linear infinite;
+    }
+    @keyframes wave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    /* Pontoon platform */
+    .pontoon-platform {
+      position: absolute;
+      bottom: 36%; left: 10%; right: 10%;
+      height: 28%;
+      background: linear-gradient(180deg, #e8eef5, #c8d8e8);
+      border-radius: 8px 8px 4px 4px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.6);
+    }
+    .pontoon-platform::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 30%;
+      background: linear-gradient(135deg, #0a6ebd, #0a9396);
+      border-radius: 0 0 4px 4px;
+    }
+    /* Structure on top */
+    .pontoon-structure {
+      position: absolute;
+      bottom: 56%; left: 25%; right: 25%;
+      height: 24%;
+      background: linear-gradient(180deg, #fff, #e8eef5);
+      border-radius: 6px 6px 0 0;
+      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    }
+    .pontoon-windows {
+      position: absolute; top: 25%; left: 10%; right: 10%;
+      display: flex; gap: 8px;
+    }
+    .pw {
+      flex: 1; aspect-ratio: 1;
+      background: linear-gradient(135deg, rgba(0,200,224,.5), rgba(13,110,253,.4));
+      border-radius: 3px; border: 1px solid rgba(255,255,255,.5);
+    }
+    /* Float elements */
+    .float-badge {
+      position: absolute;
+      background: rgba(10,22,40,.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 14px; padding: 12px 16px;
+      color: #fff; font-size: 13px;
+    }
+    .float-badge .fb-val { font-size: 20px; font-weight: 800; color: var(--cyan); }
+    .float-badge .fb-label { font-size: 11px; color: rgba(255,255,255,.6); }
+    .fb-top-left { top: 6%; left: 0; }
+    .fb-bottom-right { bottom: 12%; right: 0; }
+    /* Stars/particles */
+    .particles {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .particle {
+      position: absolute; width: 4px; height: 4px;
+      border-radius: 50%; background: var(--cyan);
+      opacity: .4; animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); opacity: .4; }
+      50% { transform: translateY(-12px); opacity: .8; }
+    }
+
+    /* ── LOGOS STRIP ── */
+    .logos-strip {
+      padding: 32px 0;
+      background: var(--light);
+      border-bottom: 1px solid var(--border);
+    }
+    .logos-inner {
+      display: flex; align-items: center; gap: 48px;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .logo-item {
+      font-size: 14px; font-weight: 700;
+      color: #9ca3af; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── FEATURES ── */
+    .features { background: #fff; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 28px;
+    }
+    .feature-card {
+      padding: 32px; border-radius: 20px;
+      border: 1px solid var(--border);
+      transition: all .3s; position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s;
+    }
+    .feature-card:hover { border-color: transparent; box-shadow: 0 8px 40px rgba(13,110,253,.12); transform: translateY(-4px); }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(13,110,253,.1), rgba(0,200,224,.1));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 18px;
+    }
+    .feature-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--navy); }
+    .feature-desc { font-size: 14px; color: var(--gray); line-height: 1.7; }
+
+    /* ── PRODUCTS ── */
+    .products { background: var(--light); }
+    .products-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 28px;
+    }
+    .product-card {
+      background: #fff; border-radius: 24px;
+      overflow: hidden; box-shadow: 0 2px 20px rgba(0,0,0,.06);
+      transition: all .3s;
+    }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(0,0,0,.12); }
+    .product-img {
+      height: 200px; position: relative; overflow: hidden;
+    }
+    .pi-1 { background: linear-gradient(135deg, #0a2440, #0a6ebd); }
+    .pi-2 { background: linear-gradient(135deg, #0a3d5e, #0a9396); }
+    .pi-3 { background: linear-gradient(135deg, #162444, #0d6efd); }
+    .product-img-icon {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 64px; opacity: .8;
+    }
+    .product-tag {
+      position: absolute; top: 16px; right: 16px;
+      background: rgba(0,200,224,.9);
+      color: #fff; font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .product-body { padding: 24px; }
+    .product-name { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .product-desc { font-size: 14px; color: var(--gray); margin-bottom: 18px; line-height: 1.6; }
+    .product-specs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .spec-chip {
+      background: var(--light); border-radius: 8px;
+      padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--navy);
+    }
+    .product-price {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .price-val { font-size: 22px; font-weight: 800; color: var(--blue); }
+    .price-label { font-size: 11px; color: var(--gray); }
+    .btn-product {
+      padding: 10px 20px; font-size: 14px; border-radius: 10px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: #fff; }
+    .steps {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 32px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute; top: 28px; left: 12%; right: 12%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+    .step { text-align: center; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff; font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; position: relative; z-index: 1;
+      box-shadow: 0 4px 20px rgba(13,110,253,.4);
+    }
+    .step-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .step-desc { font-size: 13px; color: var(--gray); line-height: 1.6; }
+
+    /* ── MATERIALS ── */
+    .materials { background: var(--navy); color: #fff; }
+    .materials-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .materials .section-title { color: #fff; }
+    .materials .section-sub { color: rgba(255,255,255,.6); }
+    .mat-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .mat-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 18px; border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      transition: background .2s;
+    }
+    .mat-item:hover { background: rgba(255,255,255,.09); }
+    .mat-icon {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(0,200,224,.2), rgba(13,110,253,.2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .mat-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .mat-desc { font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+    /* visual panel */
+    .mat-visual {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 28px; padding: 36px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .mat-stat {
+      background: rgba(255,255,255,.06);
+      border-radius: 16px; padding: 24px;
+      text-align: center;
+    }
+    .ms-val { font-size: 32px; font-weight: 800; color: var(--cyan); }
+    .ms-label { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { background: var(--light); }
+    .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .testi-card {
+      background: #fff; border-radius: 20px;
+      padding: 28px; box-shadow: 0 2px 16px rgba(0,0,0,.05);
+    }
+    .stars { color: #fbbf24; font-size: 16px; margin-bottom: 14px; letter-spacing: 2px; }
+    .testi-text { font-size: 14px; color: #4b5563; line-height: 1.8; margin-bottom: 20px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-av {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .av-1 { background: linear-gradient(135deg, #0d6efd, #00c8e0); }
+    .av-2 { background: linear-gradient(135deg, #0a9396, #0d6efd); }
+    .av-3 { background: linear-gradient(135deg, #162444, #0a9396); }
+    .testi-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .testi-pos { font-size: 12px; color: var(--gray); }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--navy) 0%, #0a3d5e 100%);
+      padding: 100px 0; text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(0,200,224,.12) 0%, transparent 70%);
+    }
+    .cta-title { font-size: clamp(30px, 4vw, 48px); font-weight: 900; color: #fff; margin-bottom: 16px; }
+    .cta-sub { font-size: 17px; color: rgba(255,255,255,.6); margin-bottom: 40px; }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .cta-trust {
+      margin-top: 36px; display: flex; align-items: center;
+      justify-content: center; gap: 24px; flex-wrap: wrap;
+    }
+    .trust-item { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.55); font-size: 13px; }
+    .trust-item span { color: var(--cyan); font-size: 16px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #060f1e;
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 60px 0 32px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 48px;
+    }
+    .footer-brand { }
+    .footer-logo { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 14px; }
+    .footer-tagline { font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.7; max-width: 260px; }
+    .footer-col-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { color: rgba(255,255,255,.45); text-decoration: none; font-size: 14px; transition: color .2s; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding-top: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: rgba(255,255,255,.35);
+    }
+    .social-links { display: flex; gap: 12px; }
+    .social-link {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,.07);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: background .2s; cursor: pointer;
+    }
+    .social-link:hover { background: rgba(255,255,255,.15); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-content { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .features-grid, .products-grid, .testi-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .steps::before { display: none; }
+      .materials-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .features-grid, .products-grid, .testi-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="logo-dot"></div>
+        PontonPro
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Преимущества</a></li>
+        <li><a href="#products">Продукция</a></li>
+        <li><a href="#how">Как работаем</a></li>
+        <li><a href="#testimonials">Отзывы</a></li>
+        <li><a href="#contact">Контакты</a></li>
+      </ul>
+      <a href="#contact" class="btn btn-primary nav-cta">Получить расчёт</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="hero-badge">⚓ №1 в России</span>
+        </div>
+        <h1 class="hero-title">
+          Плавучие понтоны<br/>и модули<br/>
+          <span class="accent">нового поколения</span>
+        </h1>
+        <p class="hero-desc">
+          Производим и поставляем высококачественные плавучие конструкции для пристаней,
+          дебаркадеров, плавучих домов и промышленных объектов.
+        </p>
+        <div class="hero-btns">
+          <a href="#products" class="btn btn-primary">Смотреть продукцию →</a>
+          <a href="#contact" class="btn btn-outline">Консультация</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-val">500<span>+</span></div>
+            <div class="hero-stat-label">Объектов сдано</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">15<span> лет</span></div>
+            <div class="hero-stat-label">На рынке</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">40<span>+</span></div>
+            <div class="hero-stat-label">Регионов</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual illustration -->
+      <div class="hero-visual">
+        <div class="pontoon-illustration">
+          <div class="particles">
+            <div class="particle" style="top:15%;left:20%;animation-delay:0s"></div>
+            <div class="particle" style="top:30%;left:80%;animation-delay:1s"></div>
+            <div class="particle" style="top:60%;left:10%;animation-delay:2s"></div>
+            <div class="particle" style="top:75%;left:70%;animation-delay:.5s"></div>
+          </div>
+          <div class="water-body">
+            <div class="water-surface"></div>
+          </div>
+          <div class="pontoon-platform">
+            <div class="pontoon-structure">
+              <div class="pontoon-windows">
+                <div class="pw"></div>
+                <div class="pw"></div>
+                <div class="pw"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-badge fb-top-left">
+            <div class="fb-val">50т</div>
+            <div class="fb-label">Грузоподъёмность</div>
+          </div>
+          <div class="float-badge fb-bottom-right">
+            <div class="fb-val">30 лет</div>
+            <div class="fb-label">Срок службы</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="hero-wave" viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#ffffff"/>
+  </svg>
+</section>
+
+<!-- LOGOS -->
+<div class="logos-strip">
+  <div class="container">
+    <div class="logos-inner">
+      <span class="logo-item">Газпром</span>
+      <span class="logo-item">Росморпорт</span>
+      <span class="logo-item">Роснефть</span>
+      <span class="logo-item">ГТЛК</span>
+      <span class="logo-item">Минтранс</span>
+      <span class="logo-item">СК Мост</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features section" id="features">
+  <div class="container">
+    <div style="text-align:center">
+      <span class="section-tag">Преимущества</span>
+      <h2 class="section-title">Почему выбирают нас</h2>
+      <p class="section-sub" style="margin:0 auto 48px">
+        Более 15 лет мы разрабатываем и производим надёжные плавучие конструкции с гарантией качества.
+      </p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🏗️</div>
+        <div class="feature-title">Собственное производство</div>
+        <div class="feature-desc">Полный цикл от проектирования до монтажа. Контроль качества на каждом этапе с сертификацией по ГОСТ.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚙️</div>
+        <div class="feature-title">Индивидуальные проекты</div>
+        <div class="feature-desc">Разрабатываем под любые задачи: пристани, дебаркадеры, плавучие дома, промышленные платформы.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">Гарантия 10 лет</div>
+        <div class="feature-desc">Предоставляем расширенную гарантию на все конструкции. Сервисное обслуживание по всей России.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌊</div>
+        <div class="feature-title">Все типы водоёмов</div>
+        <div class="feature-desc">Проектируем для рек, озёр, морей. Учитываем ледовую нагрузку, течение, волнение и сезонность.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <div class="feature-title">Быстрый монтаж</div>
+        <div class="feature-desc">Модульная система позволяет разворачивать объекты в 3–5 раз быстрее традиционных технологий.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">♻️</div>
+        <div class="feature-title">Экологичность</div>
+        <div class="feature-desc">Используем материалы, безвредные для водных экосистем. Сертификат экологической безопасности.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products section" id="products">
+  <div class="container">
+    <span class="section-tag">Продукция</span>
+    <h2 class="section-title">Наши решения</h2>
+    <p class="section-sub">От компактных причальных понтонов до масштабных плавучих платформ — найдём решение для вашей задачи.</p>
+    <div class="products-grid">
+
+      <div class="product-card">
+        <div class="product-img pi-1">
+          <div class="product-img-icon">⛵</div>
+          <span class="product-tag">Популярное</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Причальный понтон</div>
+          <div class="product-desc">Модульная понтонная пристань для яхт, катеров и лодок. Антискользящее покрытие, нержавеющие крепления.</div>
+          <div class="product-specs">
+            <span class="spec-chip">до 5 т/м²</span>
+            <span class="spec-chip">от 6×2 м</span>
+            <span class="spec-chip">HDPE</span>
+          </div>
+          <div class="product-price">
+            <div>
+              <div class="price-val">от 85 000 ₽</div>
+              <div class="price-label">за модуль</div>
+            </div>
+            <a href="#contact" class="btn btn-dark btn-product">Заказать</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img pi-2">
+          <div class="product-img-icon">🏠</div>
+          <span class="product-tag">Новинка</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Плавучий модуль</div>
+          <div class="product-desc">Универсальный плавучий модуль для жилых, коммерческих и рекреационных объектов на воде.</div>
+          <div class="product-specs">
+            <span class="spec-chip">до 50 т</span>
+            <span class="spec-chip">от 12×6 м</span>
+            <span class="spec-chip">Сталь/HDPE</span>
+          </div>
+          <div class="product-price">
+            <div>
+              <div class="price-val">от 420 000 ₽</div>
+              <div class="price-label">за секцию</div>
+            </div>
+            <a href="#contact" class="btn btn-dark btn-product">Заказать</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img pi-3">
+          <div class="product-img-icon">🏭</div>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Промышленная платформа</div>
+          <div class="product-desc">Стационарные и самоходные платформы для добычи, строительства и технического обслуживания.</div>
+          <div class="product-specs">
+            <span class="spec-chip">до 500 т</span>
+            <span class="spec-chip">Под заказ</span>
+            <span class="spec-chip">РС/РРР</span>
+          </div>
+          <div class="product-price">
+            <div>
+              <div class="price-val">По запросу</div>
+              <div class="price-label">индивидуально</div>
+            </div>
+            <a href="#contact" class="btn btn-dark btn-product">Запрос</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how section" id="how">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:60px">
+      <span class="section-tag">Процесс</span>
+      <h2 class="section-title">Как мы работаем</h2>
+      <p class="section-sub" style="margin:0 auto">От первого звонка до сдачи объекта — прозрачный процесс на каждом этапе.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Заявка и консультация</div>
+        <div class="step-desc">Обсуждаем задачу, водоём, нагрузки и бюджет. Отвечаем в течение 2 часов.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Проектирование</div>
+        <div class="step-desc">Разрабатываем техническую документацию и 3D-модель. Согласование с заказчиком.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Производство</div>
+        <div class="step-desc">Изготовляем на собственном заводе. Контроль качества и заводские испытания.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Монтаж и сдача</div>
+        <div class="step-desc">Доставляем и устанавливаем на месте. Обучение персонала и гарантийное обслуживание.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIALS -->
+<section class="materials section">
+  <div class="container">
+    <div class="materials-grid">
+      <div>
+        <span class="section-tag" style="background:rgba(0,200,224,.15);color:var(--cyan)">Материалы</span>
+        <h2 class="section-title">Только проверенные материалы</h2>
+        <p class="section-sub">Каждый элемент конструкции выбирается с учётом условий эксплуатации и нормативных требований.</p>
+        <ul class="mat-list">
+          <li class="mat-item">
+            <div class="mat-icon">🧪</div>
+            <div>
+              <div class="mat-title">HDPE (высокопрочный полиэтилен)</div>
+              <div class="mat-desc">Устойчив к UV, химически инертен, не ржавеет. Срок службы — более 50 лет.</div>
+            </div>
+          </li>
+          <li class="mat-item">
+            <div class="mat-icon">⚙️</div>
+            <div>
+              <div class="mat-title">Конструкционная сталь S355</div>
+              <div class="mat-desc">Высокопрочная сталь с антикоррозийным покрытием для несущих конструкций.</div>
+            </div>
+          </li>
+          <li class="mat-item">
+            <div class="mat-icon">🛡️</div>
+            <div>
+              <div class="mat-title">Морская нержавейка AISI 316L</div>
+              <div class="mat-desc">Для всей фурнитуры и крепежа — максимальная стойкость к солёной воде.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="mat-visual">
+        <div class="mat-stat">
+          <div class="ms-val">50+</div>
+          <div class="ms-label">лет срок службы HDPE</div>
+        </div>
+        <div class="mat-stat">
+          <div class="ms-val">5т</div>
+          <div class="ms-label">нагрузка на м²</div>
+        </div>
+        <div class="mat-stat">
+          <div class="ms-val">−40°</div>
+          <div class="ms-label">минимальная температура</div>
+        </div>
+        <div class="mat-stat">
+          <div class="ms-val">РС</div>
+          <div class="ms-label">Регистр Судоходства</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials section" id="testimonials">
+  <div class="container">
+    <div style="text-align:center">
+      <span class="section-tag">Отзывы</span>
+      <h2 class="section-title">Нам доверяют</h2>
+      <p class="section-sub" style="margin:0 auto 48px">Более 500 реализованных объектов по всей России и странам СНГ.</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">«Заказали причальный комплекс для яхт-клуба. Проект сдан в срок, качество на высшем уровне. Эксплуатируем 4 года — никаких нареканий.»</p>
+        <div class="testi-author">
+          <div class="testi-av av-1">А</div>
+          <div>
+            <div class="testi-name">Алексей Воронов</div>
+            <div class="testi-pos">Директор яхт-клуба «Маяк», Сочи</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">«Нужна была промышленная платформа под буровое оборудование. PontonPro разработали проект с нуля, всё прошло согласование в РС с первого раза.»</p>
+        <div class="testi-author">
+          <div class="testi-av av-2">М</div>
+          <div>
+            <div class="testi-name">Михаил Серов</div>
+            <div class="testi-pos">Гл. инженер, ООО «НефтеГазСтрой»</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">«Плавучие модули для туристического комплекса на Байкале. Конструкции пережили уже три зимы, никаких проблем с ледовой нагрузкой.»</p>
+        <div class="testi-author">
+          <div class="testi-av av-3">Е</div>
+          <div>
+            <div class="testi-name">Екатерина Лим</div>
+            <div class="testi-pos">Владелец «Байкал Резорт»</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="container" style="position:relative;z-index:1">
+    <h2 class="cta-title">Готовы обсудить ваш проект?</h2>
+    <p class="cta-sub">Получите бесплатный расчёт стоимости в течение 24 часов</p>
+    <div class="cta-btns">
+      <a href="tel:+78001234567" class="btn btn-primary" style="font-size:16px;padding:16px 36px">
+        📞 +7 (800) 123-45-67
+      </a>
+      <a href="mailto:info@pontonpro.ru" class="btn btn-outline" style="font-size:16px;padding:16px 36px">
+        ✉️ Написать письмо
+      </a>
+    </div>
+    <div class="cta-trust">
+      <div class="trust-item"><span>✓</span> Бесплатная консультация</div>
+      <div class="trust-item"><span>✓</span> Расчёт за 24 часа</div>
+      <div class="trust-item"><span>✓</span> Доставка по России</div>
+      <div class="trust-item"><span>✓</span> Гарантия 10 лет</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">⚓ PontonPro</div>
+        <div class="footer-tagline">Производство и поставка плавучих понтонов и модулей с 2009 года. Работаем по всей России и СНГ.</div>
+        <div class="social-links" style="margin-top:20px">
+          <div class="social-link">📘</div>
+          <div class="social-link">📸</div>
+          <div class="social-link">💬</div>
+          <div class="social-link">▶️</div>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Продукция</div>
+        <ul class="footer-links">
+          <li><a href="#">Причальные понтоны</a></li>
+          <li><a href="#">Плавучие модули</a></li>
+          <li><a href="#">Промплатформы</a></li>
+          <li><a href="#">Дебаркадеры</a></li>
+          <li><a href="#">Плавучие дома</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Компания</div>
+        <ul class="footer-links">
+          <li><a href="#">О нас</a></li>
+          <li><a href="#">Производство</a></li>
+          <li><a href="#">Сертификаты</a></li>
+          <li><a href="#">Проекты</a></li>
+          <li><a href="#">Карьера</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="#">+7 (800) 123-45-67</a></li>
+          <li><a href="#">info@pontonpro.ru</a></li>
+          <li><a href="#">Москва, ул. Причальная, 1</a></li>
+          <li><a href="#">Пн–Пт 9:00–18:00</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 PontonPro. Все права защищены.</span>
+      <span>Политика конфиденциальности · Оферта</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
