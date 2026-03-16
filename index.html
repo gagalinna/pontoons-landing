@@ -3,495 +3,408 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>PontonPro — Плавучие понтоны и модули</title>
+  <title>PontonPro — Плавучие модули и понтоны</title>
   <style>
     :root {
-      --navy:   #0a1628;
-      --blue:   #0d6efd;
-      --cyan:   #00c8e0;
-      --teal:   #0a9396;
-      --light:  #f0f6ff;
-      --white:  #ffffff;
-      --gray:   #6b7280;
-      --border: #e5e7eb;
+      --accent: #00d4ff;
+      --accent2: #0099cc;
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --bg3: #1a1a1a;
+      --white: #ffffff;
+      --gray: #888888;
+      --border: #222222;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #fff;
-      color: #111;
-      line-height: 1.6;
-    }
-
-    /* ── UTILITIES ── */
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    .section { padding: 96px 0; }
-    .section-tag {
-      display: inline-block;
-      background: rgba(13,110,253,.1);
-      color: var(--blue);
-      font-size: 12px; font-weight: 700;
-      letter-spacing: 2px; text-transform: uppercase;
-      padding: 4px 14px; border-radius: 20px;
-      margin-bottom: 16px;
-    }
-    .section-title {
-      font-size: clamp(28px, 4vw, 44px);
-      font-weight: 800; line-height: 1.2;
-      color: var(--navy);
-      margin-bottom: 16px;
-    }
-    .section-sub {
-      font-size: 17px; color: var(--gray);
-      max-width: 560px; margin-bottom: 48px;
-    }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 14px 28px; border-radius: 12px;
-      font-size: 15px; font-weight: 700;
-      border: none; cursor: pointer;
-      text-decoration: none; transition: all .2s;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-      color: #fff; box-shadow: 0 4px 24px rgba(13,110,253,.35);
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(13,110,253,.45); }
-    .btn-outline {
-      background: transparent;
-      border: 2px solid rgba(255,255,255,.4);
-      color: #fff;
-    }
-    .btn-outline:hover { background: rgba(255,255,255,.1); }
-    .btn-dark {
-      background: var(--navy); color: #fff;
-    }
-    .btn-dark:hover { background: #162444; transform: translateY(-2px); }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--white); line-height: 1.6; overflow-x: hidden; }
 
     /* ── NAV ── */
     nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 1000;
-      background: rgba(10,22,40,.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255,255,255,.08);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,10,10,.85); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
     }
     .nav-inner {
-      display: flex; align-items: center;
-      height: 68px; gap: 40px;
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; height: 64px; gap: 32px;
     }
-    .nav-logo {
-      font-size: 20px; font-weight: 800;
-      color: #fff; text-decoration: none;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .nav-logo .logo-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-    }
-    .nav-links {
-      display: flex; gap: 28px; list-style: none; margin-left: auto;
-    }
-    .nav-links a {
-      color: rgba(255,255,255,.7); text-decoration: none;
-      font-size: 14px; font-weight: 500; transition: color .2s;
-    }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a { color: rgba(255,255,255,.6); text-decoration: none; font-size: 14px; transition: color .2s; }
     .nav-links a:hover { color: #fff; }
-    .nav-cta { margin-left: 16px; padding: 10px 22px; font-size: 14px; }
+    .nav-logo {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 8px 20px;
+      font-size: 15px; font-weight: 800; color: #fff;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .nav-menu-item { color: rgba(255,255,255,.6); font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .btn-call {
+      background: var(--white); color: var(--bg);
+      border: none; border-radius: 20px;
+      padding: 10px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-call:hover { background: var(--accent); }
 
     /* ── HERO ── */
     .hero {
-      min-height: 100vh;
-      background: linear-gradient(160deg, #060f1e 0%, #0a2440 50%, #0a3d5e 100%);
-      display: flex; align-items: center;
-      position: relative; overflow: hidden;
-      padding-top: 68px;
-    }
-    .hero::before {
-      content: '';
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse 60% 50% at 70% 60%, rgba(0,200,224,.15) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(13,110,253,.12) 0%, transparent 60%);
-    }
-    /* water wave */
-    .hero-wave {
-      position: absolute; bottom: 0; left: 0; right: 0;
-    }
-    .hero-content {
-      position: relative; z-index: 1;
+      min-height: 100vh; padding-top: 64px;
       display: grid; grid-template-columns: 1fr 1fr;
-      gap: 60px; align-items: center;
-      padding: 80px 0;
+      max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px;
+      align-items: center; gap: 48px;
     }
-    .hero-eyebrow {
-      display: flex; align-items: center; gap: 10px;
-      margin-bottom: 20px;
+    .hero-left { padding: 60px 0; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.2);
+      color: var(--accent); font-size: 12px; font-weight: 600;
+      padding: 5px 12px; border-radius: 20px; margin-bottom: 24px;
     }
-    .hero-badge {
-      background: rgba(0,200,224,.15);
-      border: 1px solid rgba(0,200,224,.3);
-      color: var(--cyan); font-size: 12px; font-weight: 700;
-      padding: 4px 12px; border-radius: 20px;
-      letter-spacing: 1px;
-    }
+    .hero-tag::before { content: '⊹'; }
     .hero-title {
-      font-size: clamp(36px, 5vw, 60px);
-      font-weight: 900; line-height: 1.1;
-      color: #fff; margin-bottom: 20px;
+      font-size: clamp(32px,4.5vw,52px); font-weight: 900; line-height: 1.15;
+      margin-bottom: 24px;
     }
-    .hero-title .accent {
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .hero-title .accent-text { color: var(--accent); }
+    .hero-form {
+      display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap;
     }
-    .hero-desc {
-      font-size: 18px; color: rgba(255,255,255,.65);
-      margin-bottom: 36px; max-width: 480px; line-height: 1.7;
+    .hero-input {
+      background: var(--bg3); border: 1px solid var(--border);
+      color: #fff; border-radius: 10px; padding: 12px 18px;
+      font-size: 14px; outline: none; flex: 1; min-width: 180px;
     }
-    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
-    .hero-stats {
-      display: flex; gap: 32px; margin-top: 48px;
-      padding-top: 36px; border-top: 1px solid rgba(255,255,255,.1);
+    .hero-input::placeholder { color: var(--gray); }
+    .btn-accent {
+      background: var(--accent); color: var(--bg);
+      border: none; border-radius: 10px; padding: 12px 22px;
+      font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: all .2s; display: flex; align-items: center; gap: 6px;
     }
-    .hero-stat-val {
-      font-size: 28px; font-weight: 800; color: #fff;
+    .btn-accent:hover { background: #33ddff; transform: translateY(-1px); }
+    .hero-social-proof {
+      display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--gray);
     }
-    .hero-stat-val span { color: var(--cyan); }
-    .hero-stat-label { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 2px; }
+    .avatars-mini { display: flex; }
+    .av-mini {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bg);
+      background: linear-gradient(135deg, #0099cc, #00d4ff);
+      margin-left: -6px; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #fff;
+    }
+    .av-mini:first-child { margin-left: 0; }
 
-    /* hero visual */
-    .hero-visual {
-      position: relative; display: flex;
-      align-items: center; justify-content: center;
+    /* hero right */
+    .hero-right { position: relative; height: 500px; }
+    .hero-card-main {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 80px;
+      background: var(--bg3); border-radius: 24px; overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
     }
-    .pontoon-illustration {
-      width: 100%; max-width: 500px;
-      aspect-ratio: 4/3;
-      position: relative;
+    .hero-blob {
+      width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,255,.15) 0%, transparent 70%);
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
     }
-    /* Animated water */
-    .water-body {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      height: 45%; background: linear-gradient(180deg, rgba(0,150,200,.4), rgba(0,80,140,.7));
-      border-radius: 0 0 24px 24px;
-      overflow: hidden;
+    .hero-pontoon-3d {
+      position: relative; z-index: 1;
+      width: 260px; height: 180px;
     }
-    .water-surface {
-      position: absolute; top: 0; left: -100%; right: -100%;
-      height: 20px;
-      background: linear-gradient(90deg,
-        transparent 0%, rgba(0,200,224,.6) 25%,
-        transparent 50%, rgba(0,200,224,.6) 75%, transparent 100%);
-      animation: wave 3s linear infinite;
+    /* SVG-style 3D pontoon */
+    .p3d-water {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 60px;
+      background: linear-gradient(180deg, rgba(0,150,200,.3), rgba(0,80,140,.5));
+      border-radius: 0 0 12px 12px;
     }
-    @keyframes wave {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(50%); }
+    .p3d-body {
+      position: absolute; bottom: 40px; left: 20px; right: 20px; height: 80px;
+      background: linear-gradient(160deg, #e8eef5, #b0c8d8);
+      border-radius: 12px 12px 4px 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);
     }
-    /* Pontoon platform */
-    .pontoon-platform {
-      position: absolute;
-      bottom: 36%; left: 10%; right: 10%;
-      height: 28%;
-      background: linear-gradient(180deg, #e8eef5, #c8d8e8);
-      border-radius: 8px 8px 4px 4px;
-      box-shadow: 0 8px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.6);
-    }
-    .pontoon-platform::after {
-      content: '';
-      position: absolute; bottom: 0; left: 0; right: 0;
-      height: 30%;
-      background: linear-gradient(135deg, #0a6ebd, #0a9396);
+    .p3d-stripe {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 30%;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
       border-radius: 0 0 4px 4px;
     }
-    /* Structure on top */
-    .pontoon-structure {
-      position: absolute;
-      bottom: 56%; left: 25%; right: 25%;
-      height: 24%;
-      background: linear-gradient(180deg, #fff, #e8eef5);
-      border-radius: 6px 6px 0 0;
-      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    .p3d-cabin {
+      position: absolute; bottom: 108px; left: 60px; right: 60px; height: 55px;
+      background: linear-gradient(160deg, #fff, #ddeeff);
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
     }
-    .pontoon-windows {
-      position: absolute; top: 25%; left: 10%; right: 10%;
-      display: flex; gap: 8px;
+    .p3d-windows {
+      display: flex; gap: 6px; padding: 10px 8px 0;
     }
-    .pw {
-      flex: 1; aspect-ratio: 1;
-      background: linear-gradient(135deg, rgba(0,200,224,.5), rgba(13,110,253,.4));
-      border-radius: 3px; border: 1px solid rgba(255,255,255,.5);
+    .p3d-w {
+      flex: 1; height: 18px; border-radius: 3px;
+      background: linear-gradient(135deg, rgba(0,212,255,.4), rgba(0,100,200,.3));
+      border: 1px solid rgba(255,255,255,.4);
     }
-    /* Float elements */
-    .float-badge {
-      position: absolute;
-      background: rgba(10,22,40,.85);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 14px; padding: 12px 16px;
-      color: #fff; font-size: 13px;
+    .hero-float-badge {
+      position: absolute; bottom: 0; right: 0; left: 0;
+      height: 72px; background: var(--bg2); border-radius: 16px;
+      border: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
     }
-    .float-badge .fb-val { font-size: 20px; font-weight: 800; color: var(--cyan); }
-    .float-badge .fb-label { font-size: 11px; color: rgba(255,255,255,.6); }
-    .fb-top-left { top: 6%; left: 0; }
-    .fb-bottom-right { bottom: 12%; right: 0; }
-    /* Stars/particles */
-    .particles {
-      position: absolute; inset: 0; pointer-events: none;
-    }
-    .particle {
-      position: absolute; width: 4px; height: 4px;
-      border-radius: 50%; background: var(--cyan);
-      opacity: .4; animation: float 4s ease-in-out infinite;
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); opacity: .4; }
-      50% { transform: translateY(-12px); opacity: .8; }
-    }
-
-    /* ── LOGOS STRIP ── */
-    .logos-strip {
-      padding: 32px 0;
-      background: var(--light);
-      border-bottom: 1px solid var(--border);
-    }
-    .logos-inner {
-      display: flex; align-items: center; gap: 48px;
-      justify-content: center; flex-wrap: wrap;
-    }
-    .logo-item {
-      font-size: 14px; font-weight: 700;
-      color: #9ca3af; letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    /* ── FEATURES ── */
-    .features { background: #fff; }
-    .features-grid {
-      display: grid; grid-template-columns: repeat(3,1fr); gap: 28px;
-    }
-    .feature-card {
-      padding: 32px; border-radius: 20px;
-      border: 1px solid var(--border);
-      transition: all .3s; position: relative; overflow: hidden;
-    }
-    .feature-card::before {
-      content: '';
-      position: absolute; top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
-      transform: scaleX(0); transform-origin: left;
-      transition: transform .3s;
-    }
-    .feature-card:hover { border-color: transparent; box-shadow: 0 8px 40px rgba(13,110,253,.12); transform: translateY(-4px); }
-    .feature-card:hover::before { transform: scaleX(1); }
-    .feature-icon {
-      width: 52px; height: 52px; border-radius: 14px;
-      background: linear-gradient(135deg, rgba(13,110,253,.1), rgba(0,200,224,.1));
+    .hfb-av {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
       display: flex; align-items: center; justify-content: center;
-      font-size: 24px; margin-bottom: 18px;
+      font-size: 16px;
     }
-    .feature-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--navy); }
-    .feature-desc { font-size: 14px; color: var(--gray); line-height: 1.7; }
-
-    /* ── PRODUCTS ── */
-    .products { background: var(--light); }
-    .products-grid {
-      display: grid; grid-template-columns: repeat(3,1fr); gap: 28px;
-    }
-    .product-card {
-      background: #fff; border-radius: 24px;
-      overflow: hidden; box-shadow: 0 2px 20px rgba(0,0,0,.06);
-      transition: all .3s;
-    }
-    .product-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(0,0,0,.12); }
-    .product-img {
-      height: 200px; position: relative; overflow: hidden;
-    }
-    .pi-1 { background: linear-gradient(135deg, #0a2440, #0a6ebd); }
-    .pi-2 { background: linear-gradient(135deg, #0a3d5e, #0a9396); }
-    .pi-3 { background: linear-gradient(135deg, #162444, #0d6efd); }
-    .product-img-icon {
-      position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 64px; opacity: .8;
-    }
-    .product-tag {
+    .hfb-name { font-size: 13px; font-weight: 700; }
+    .hfb-role { font-size: 11px; color: var(--gray); }
+    .hfb-text { margin-left: auto; max-width: 180px; font-size: 12px; color: rgba(255,255,255,.6); text-align: right; }
+    .hero-top-badge {
       position: absolute; top: 16px; right: 16px;
-      background: rgba(0,200,224,.9);
-      color: #fff; font-size: 11px; font-weight: 700;
-      padding: 4px 10px; border-radius: 20px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px;
+      display: flex; align-items: center; gap: 8px; z-index: 2;
     }
-    .product-body { padding: 24px; }
-    .product-name { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
-    .product-desc { font-size: 14px; color: var(--gray); margin-bottom: 18px; line-height: 1.6; }
-    .product-specs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-    .spec-chip {
-      background: var(--light); border-radius: 8px;
-      padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--navy);
+    .htb-icon { font-size: 18px; }
+    .htb-label { font-size: 11px; color: var(--gray); }
+
+    /* ── RESULT SECTION ── */
+    .result-section {
+      padding: 96px 24px;
+      max-width: 1200px; margin: 0 auto;
+      text-align: center; position: relative;
     }
-    .product-price {
+    .result-blobs {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .r-blob {
+      position: absolute; border-radius: 50%; filter: blur(60px);
+    }
+    .rb-left { width: 300px; height: 300px; background: rgba(0,212,255,.06); left: -100px; top: 50%; transform: translateY(-50%); }
+    .rb-right { width: 300px; height: 300px; background: rgba(0,150,200,.06); right: -100px; top: 50%; transform: translateY(-50%); }
+    .result-section h2 {
+      font-size: clamp(28px, 4vw, 44px); font-weight: 900;
+      max-width: 600px; margin: 0 auto 16px; line-height: 1.2;
+    }
+    .result-section p { color: var(--gray); max-width: 500px; margin: 0 auto 32px; font-size: 15px; line-height: 1.7; }
+    .btn-outline-white {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(255,255,255,.25); color: #fff;
+      background: transparent; border-radius: 10px;
+      padding: 12px 24px; font-size: 14px; cursor: pointer;
+      transition: all .2s; text-decoration: none;
+    }
+    .btn-outline-white:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── TAGS ROW ── */
+    .tags-row {
+      padding: 0 24px 80px;
+      display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .big-tag {
+      height: 64px; padding: 0 28px;
+      border-radius: 32px; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; letter-spacing: .5px;
+    }
+    .bt-accent { background: var(--accent); color: var(--bg); }
+    .bt-dark { background: var(--bg3); color: var(--white); border: 1px solid var(--border); }
+    .bt-black { background: #111; color: var(--white); border: 1px solid #333; }
+    .bt-img {
+      width: 64px; height: 64px; border-radius: 32px; overflow: hidden;
+      background: linear-gradient(135deg, #1a3a4a, #0a5a7a);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+
+    /* ── SERVICES ── */
+    .services-section { padding: 0 24px 96px; max-width: 1200px; margin: 0 auto; }
+    .services-section h2 { font-size: clamp(24px,3vw,36px); font-weight: 900; margin-bottom: 32px; }
+    .services-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+    .service-card {
+      border-radius: 20px; overflow: hidden; position: relative;
+      aspect-ratio: 3/4; display: flex; flex-direction: column;
+      cursor: pointer; transition: transform .3s;
+    }
+    .service-card:hover { transform: translateY(-4px); }
+    .sc-dark { background: var(--bg2); border: 1px solid var(--border); }
+    .sc-accent { background: var(--accent); }
+    .sc-mid { background: #1a2a3a; }
+    .sc-gray { background: #161616; border: 1px solid var(--border); }
+    .sc-top { padding: 18px 18px 0; flex: 1; }
+    .sc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .sc-chip {
+      background: rgba(255,255,255,.1); color: rgba(255,255,255,.7);
+      font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+    }
+    .sc-chip-accent { background: var(--accent); color: var(--bg); }
+    .sc-img {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 56px; opacity: .7;
+    }
+    .sc-bottom { padding: 16px 18px; }
+    .sc-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .sc-title.dark { color: var(--bg); }
+    .sc-desc { font-size: 12px; color: rgba(255,255,255,.55); line-height: 1.5; margin-bottom: 14px; }
+    .sc-desc.dark { color: rgba(0,0,0,.6); }
+    .btn-sc {
+      width: 100%; padding: 10px; border-radius: 10px;
+      font-size: 12px; font-weight: 700;
+      border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
+      transition: all .2s;
     }
-    .price-val { font-size: 22px; font-weight: 800; color: var(--blue); }
-    .price-label { font-size: 11px; color: var(--gray); }
-    .btn-product {
-      padding: 10px 20px; font-size: 14px; border-radius: 10px;
-    }
+    .btn-sc-dark { background: rgba(255,255,255,.08); color: #fff; }
+    .btn-sc-dark:hover { background: rgba(255,255,255,.14); }
+    .btn-sc-light { background: rgba(0,0,0,.15); color: var(--bg); }
+    .btn-sc-light:hover { background: rgba(0,0,0,.25); }
 
-    /* ── HOW IT WORKS ── */
-    .how { background: #fff; }
-    .steps {
-      display: grid; grid-template-columns: repeat(4,1fr); gap: 32px;
-      position: relative;
+    /* ── CATALOG ── */
+    .catalog-section { padding: 0 24px 96px; max-width: 1200px; margin: 0 auto; }
+    .catalog-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 40px; flex-wrap: wrap; gap: 16px;
     }
-    .steps::before {
-      content: '';
-      position: absolute; top: 28px; left: 12%; right: 12%;
-      height: 2px;
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    .catalog-header h2 { font-size: clamp(24px,3vw,36px); font-weight: 900; }
+    .catalog-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: transparent;
+      color: rgba(255,255,255,.6); cursor: pointer; transition: all .2s;
     }
-    .step { text-align: center; }
-    .step-num {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-      color: #fff; font-size: 18px; font-weight: 800;
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent); color: var(--bg); border-color: var(--accent);
+    }
+    .catalog-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+    .catalog-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden; transition: all .3s;
+      display: flex; flex-direction: column;
+    }
+    .catalog-card:hover { border-color: rgba(0,212,255,.3); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,212,255,.08); }
+    .cc-img {
+      height: 140px; background: linear-gradient(135deg, #0a1a2a, #0a3a5a);
       display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 20px; position: relative; z-index: 1;
-      box-shadow: 0 4px 20px rgba(13,110,253,.4);
+      position: relative; overflow: hidden;
     }
-    .step-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
-    .step-desc { font-size: 13px; color: var(--gray); line-height: 1.6; }
-
-    /* ── MATERIALS ── */
-    .materials { background: var(--navy); color: #fff; }
-    .materials-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-    .materials .section-title { color: #fff; }
-    .materials .section-sub { color: rgba(255,255,255,.6); }
-    .mat-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
-    .mat-item {
-      display: flex; align-items: flex-start; gap: 14px;
-      padding: 18px; border-radius: 14px;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,255,255,.08);
-      transition: background .2s;
-    }
-    .mat-item:hover { background: rgba(255,255,255,.09); }
-    .mat-icon {
-      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
-      background: linear-gradient(135deg, rgba(0,200,224,.2), rgba(13,110,253,.2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
-    }
-    .mat-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .mat-desc { font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.5; }
-
-    /* visual panel */
-    .mat-visual {
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 28px; padding: 36px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-    }
-    .mat-stat {
-      background: rgba(255,255,255,.06);
-      border-radius: 16px; padding: 24px;
-      text-align: center;
-    }
-    .ms-val { font-size: 32px; font-weight: 800; color: var(--cyan); }
-    .ms-label { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
-
-    /* ── TESTIMONIALS ── */
-    .testimonials { background: var(--light); }
-    .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
-    .testi-card {
-      background: #fff; border-radius: 20px;
-      padding: 28px; box-shadow: 0 2px 16px rgba(0,0,0,.05);
-    }
-    .stars { color: #fbbf24; font-size: 16px; margin-bottom: 14px; letter-spacing: 2px; }
-    .testi-text { font-size: 14px; color: #4b5563; line-height: 1.8; margin-bottom: 20px; font-style: italic; }
-    .testi-author { display: flex; align-items: center; gap: 12px; }
-    .testi-av {
-      width: 44px; height: 44px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0;
-    }
-    .av-1 { background: linear-gradient(135deg, #0d6efd, #00c8e0); }
-    .av-2 { background: linear-gradient(135deg, #0a9396, #0d6efd); }
-    .av-3 { background: linear-gradient(135deg, #162444, #0a9396); }
-    .testi-name { font-size: 14px; font-weight: 700; color: var(--navy); }
-    .testi-pos { font-size: 12px; color: var(--gray); }
-
-    /* ── CTA ── */
-    .cta-section {
-      background: linear-gradient(135deg, var(--navy) 0%, #0a3d5e 100%);
-      padding: 100px 0; text-align: center; position: relative; overflow: hidden;
-    }
-    .cta-section::before {
-      content: '';
+    .cc-img-inner { font-size: 60px; opacity: .85; }
+    .cc-img-bg {
       position: absolute; inset: 0;
-      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(0,200,224,.12) 0%, transparent 70%);
+      background: radial-gradient(circle at 50% 60%, rgba(0,180,220,.15) 0%, transparent 70%);
     }
-    .cta-title { font-size: clamp(30px, 4vw, 48px); font-weight: 900; color: #fff; margin-bottom: 16px; }
-    .cta-sub { font-size: 17px; color: rgba(255,255,255,.6); margin-bottom: 40px; }
-    .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-    .cta-trust {
-      margin-top: 36px; display: flex; align-items: center;
-      justify-content: center; gap: 24px; flex-wrap: wrap;
+    .cc-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .cc-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .cc-specs { font-size: 11px; color: var(--gray); line-height: 1.6; flex: 1; margin-bottom: 14px; }
+    .cc-footer { display: flex; align-items: center; justify-content: space-between; }
+    .cc-price { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .cc-price-label { font-size: 10px; color: var(--gray); }
+    .btn-cc {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.2);
+      color: var(--accent); font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; flex-shrink: 0;
     }
-    .trust-item { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.55); font-size: 13px; }
-    .trust-item span { color: var(--cyan); font-size: 16px; }
+    .btn-cc:hover { background: var(--accent); color: var(--bg); }
+
+    /* ── EVENTS TABLE ── */
+    .events-section { padding: 0 24px 96px; max-width: 1200px; margin: 0 auto; }
+    .events-layout { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: start; }
+    .events-section h2 { font-size: clamp(22px,3vw,32px); font-weight: 900; margin-bottom: 28px; }
+    .events-table { width: 100%; border-collapse: collapse; }
+    .events-table th {
+      text-align: left; color: var(--gray); font-size: 12px; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .events-table td { padding: 18px 0; border-bottom: 1px solid #161616; vertical-align: top; }
+    .events-table tr:last-child td { border-bottom: none; }
+    .et-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .et-desc { font-size: 13px; color: var(--gray); line-height: 1.5; max-width: 280px; }
+    .et-date { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); white-space: nowrap; }
+    .et-arrow {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); color: rgba(255,255,255,.4);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; font-size: 14px;
+    }
+    .et-arrow:hover { border-color: var(--accent); color: var(--accent); }
+    .events-side-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+    }
+    .esc-img {
+      height: 160px; background: linear-gradient(135deg, #0a1a2a, #0a5a7a);
+      display: flex; align-items: center; justify-content: center; font-size: 64px;
+    }
+    .esc-body { padding: 16px; }
+    .esc-tag {
+      display: inline-block; background: rgba(0,212,255,.1);
+      color: var(--accent); font-size: 10px; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .esc-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .esc-desc { font-size: 12px; color: var(--gray); }
+
+    /* ── SUBSCRIBE ── */
+    .subscribe-section {
+      background: var(--bg2); border-top: 1px solid var(--border);
+      padding: 64px 24px;
+    }
+    .subscribe-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 32px; flex-wrap: wrap;
+    }
+    .sub-news-tag {
+      background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.2);
+      color: var(--accent); font-size: 11px; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 14px;
+      display: inline-block;
+    }
+    .subscribe-section h3 { font-size: 20px; font-weight: 800; max-width: 320px; line-height: 1.4; }
+    .sub-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .sub-input {
+      background: var(--bg3); border: 1px solid var(--border);
+      color: #fff; border-radius: 10px; padding: 12px 20px;
+      font-size: 14px; outline: none; min-width: 240px;
+    }
+    .sub-input::placeholder { color: var(--gray); }
 
     /* ── FOOTER ── */
     footer {
-      background: #060f1e;
-      border-top: 1px solid rgba(255,255,255,.06);
-      padding: 60px 0 32px;
+      background: var(--bg); border-top: 1px solid var(--border);
+      padding: 32px 24px;
     }
-    .footer-grid {
-      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 48px; margin-bottom: 48px;
-    }
-    .footer-brand { }
-    .footer-logo { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 14px; }
-    .footer-tagline { font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.7; max-width: 260px; }
-    .footer-col-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; }
-    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .footer-links a { color: rgba(255,255,255,.45); text-decoration: none; font-size: 14px; transition: color .2s; }
-    .footer-links a:hover { color: #fff; }
-    .footer-bottom {
-      border-top: 1px solid rgba(255,255,255,.06);
-      padding-top: 24px;
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px; color: rgba(255,255,255,.35);
+      flex-wrap: wrap; gap: 16px;
     }
-    .social-links { display: flex; gap: 12px; }
-    .social-link {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(255,255,255,.07);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; transition: background .2s; cursor: pointer;
+    .footer-copy { font-size: 13px; color: var(--gray); }
+    .footer-logo-sm { font-size: 16px; font-weight: 800; color: rgba(255,255,255,.4); }
+    .footer-socials { display: flex; gap: 12px; }
+    .social-pill {
+      padding: 8px 16px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; font-size: 13px; color: rgba(255,255,255,.6);
+      cursor: pointer; transition: all .2s; text-decoration: none;
     }
-    .social-link:hover { background: rgba(255,255,255,.15); }
+    .social-pill:hover { border-color: var(--accent); color: var(--accent); }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 900px) {
-      .hero-content { grid-template-columns: 1fr; }
-      .hero-visual { display: none; }
-      .features-grid, .products-grid, .testi-grid { grid-template-columns: 1fr 1fr; }
-      .steps { grid-template-columns: 1fr 1fr; }
-      .steps::before { display: none; }
-      .materials-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .services-grid { grid-template-columns: repeat(2,1fr); }
+      .catalog-grid { grid-template-columns: repeat(2,1fr); }
+      .events-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .features-grid, .products-grid, .testi-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .catalog-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
-      .footer-grid { grid-template-columns: 1fr; }
+      .tags-row { gap: 8px; }
+      .big-tag { height: 52px; padding: 0 18px; font-size: 13px; }
     }
   </style>
 </head>
@@ -499,444 +412,631 @@
 
 <!-- NAV -->
 <nav>
-  <div class="container">
-    <div class="nav-inner">
-      <a href="#" class="nav-logo">
-        <div class="logo-dot"></div>
-        PontonPro
-      </a>
-      <ul class="nav-links">
-        <li><a href="#features">Преимущества</a></li>
-        <li><a href="#products">Продукция</a></li>
-        <li><a href="#how">Как работаем</a></li>
-        <li><a href="#testimonials">Отзывы</a></li>
-        <li><a href="#contact">Контакты</a></li>
-      </ul>
-      <a href="#contact" class="btn btn-primary nav-cta">Получить расчёт</a>
+  <div class="nav-inner">
+    <ul class="nav-links">
+      <li><a href="#">Главная</a></li>
+      <li><a href="#">Миссия компании</a></li>
+      <li><a href="#services">Услуги</a></li>
+    </ul>
+    <div class="nav-logo">⊹ <span>Ponton</span>Pro</div>
+    <div class="nav-right">
+      <span class="nav-menu-item">Проекты ∨</span>
+      <span class="nav-menu-item">Вопросы ∨</span>
+      <button class="btn-call">Позвонить</button>
     </div>
   </div>
 </nav>
 
 <!-- HERO -->
-<section class="hero">
-  <div class="container">
-    <div class="hero-content">
-      <div>
-        <div class="hero-eyebrow">
-          <span class="hero-badge">⚓ №1 в России</span>
-        </div>
-        <h1 class="hero-title">
-          Плавучие понтоны<br/>и модули<br/>
-          <span class="accent">нового поколения</span>
-        </h1>
-        <p class="hero-desc">
-          Производим и поставляем высококачественные плавучие конструкции для пристаней,
-          дебаркадеров, плавучих домов и промышленных объектов.
-        </p>
-        <div class="hero-btns">
-          <a href="#products" class="btn btn-primary">Смотреть продукцию →</a>
-          <a href="#contact" class="btn btn-outline">Консультация</a>
-        </div>
-        <div class="hero-stats">
-          <div>
-            <div class="hero-stat-val">500<span>+</span></div>
-            <div class="hero-stat-label">Объектов сдано</div>
-          </div>
-          <div>
-            <div class="hero-stat-val">15<span> лет</span></div>
-            <div class="hero-stat-label">На рынке</div>
-          </div>
-          <div>
-            <div class="hero-stat-val">40<span>+</span></div>
-            <div class="hero-stat-label">Регионов</div>
-          </div>
-        </div>
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;padding-top:64px">
+  <div class="hero" style="max-width:none;margin:0;padding:0;padding-top:0">
+    <div class="hero-left" style="padding-top:60px">
+      <div class="hero-tag">PontonPro</div>
+      <h1 class="hero-title">
+        Мы — эксперты<br/>в области <span class="accent-text">плавучих</span><br/>модулей и понтонов
+      </h1>
+      <div class="hero-form">
+        <input class="hero-input" type="text" placeholder="Введите e-mail"/>
+        <button class="btn-accent">Оставить заявку →</button>
       </div>
-
-      <!-- Visual illustration -->
-      <div class="hero-visual">
-        <div class="pontoon-illustration">
-          <div class="particles">
-            <div class="particle" style="top:15%;left:20%;animation-delay:0s"></div>
-            <div class="particle" style="top:30%;left:80%;animation-delay:1s"></div>
-            <div class="particle" style="top:60%;left:10%;animation-delay:2s"></div>
-            <div class="particle" style="top:75%;left:70%;animation-delay:.5s"></div>
-          </div>
-          <div class="water-body">
-            <div class="water-surface"></div>
-          </div>
-          <div class="pontoon-platform">
-            <div class="pontoon-structure">
-              <div class="pontoon-windows">
-                <div class="pw"></div>
-                <div class="pw"></div>
-                <div class="pw"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="float-badge fb-top-left">
-            <div class="fb-val">50т</div>
-            <div class="fb-label">Грузоподъёмность</div>
-          </div>
-          <div class="float-badge fb-bottom-right">
-            <div class="fb-val">30 лет</div>
-            <div class="fb-label">Срок службы</div>
-          </div>
+      <div class="hero-social-proof">
+        <div class="avatars-mini">
+          <div class="av-mini">А</div>
+          <div class="av-mini">М</div>
+          <div class="av-mini">С</div>
+          <div class="av-mini">К</div>
         </div>
+        <span>100+ владельцев бизнеса<br/>обратились к нам за помощью</span>
       </div>
     </div>
-  </div>
 
-  <svg class="hero-wave" viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#ffffff"/>
-  </svg>
-</section>
-
-<!-- LOGOS -->
-<div class="logos-strip">
-  <div class="container">
-    <div class="logos-inner">
-      <span class="logo-item">Газпром</span>
-      <span class="logo-item">Росморпорт</span>
-      <span class="logo-item">Роснефть</span>
-      <span class="logo-item">ГТЛК</span>
-      <span class="logo-item">Минтранс</span>
-      <span class="logo-item">СК Мост</span>
+    <div class="hero-right">
+      <div class="hero-card-main">
+        <div class="hero-blob"></div>
+        <div class="hero-pontoon-3d">
+          <div class="p3d-water"></div>
+          <div class="p3d-body">
+            <div class="p3d-stripe"></div>
+          </div>
+          <div class="p3d-cabin">
+            <div class="p3d-windows">
+              <div class="p3d-w"></div>
+              <div class="p3d-w"></div>
+              <div class="p3d-w"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-top-badge">
+          <span class="htb-icon">⚓</span>
+          <div>
+            <div style="font-size:12px;font-weight:700">История компании</div>
+            <div class="htb-label">с 2009 года</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-float-badge">
+        <div class="hfb-av">👤</div>
+        <div>
+          <div class="hfb-name">Артём Волков</div>
+          <div class="hfb-role">Основатель компании</div>
+        </div>
+        <div class="hfb-text">В PontonPro мы объединяем лучших специалистов с глубокими знаниями отрасли</div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- FEATURES -->
-<section class="features section" id="features">
-  <div class="container">
-    <div style="text-align:center">
-      <span class="section-tag">Преимущества</span>
-      <h2 class="section-title">Почему выбирают нас</h2>
-      <p class="section-sub" style="margin:0 auto 48px">
-        Более 15 лет мы разрабатываем и производим надёжные плавучие конструкции с гарантией качества.
-      </p>
+<!-- RESULT -->
+<div style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:16px">
+  <div class="result-section">
+    <div class="result-blobs">
+      <div class="r-blob rb-left"></div>
+      <div class="r-blob rb-right"></div>
     </div>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">🏗️</div>
-        <div class="feature-title">Собственное производство</div>
-        <div class="feature-desc">Полный цикл от проектирования до монтажа. Контроль качества на каждом этапе с сертификацией по ГОСТ.</div>
+    <h2>Получить результат<br/>возможно уже сегодня!</h2>
+    <p>Наши эксперты готовы разработать решение, которое приведёт к результатам в вашем бизнесе уже сегодня. Закажите бесплатную консультацию и начните достигать целей уже сегодня!</p>
+    <a href="#contact" class="btn-outline-white">Заказать консультацию →</a>
+  </div>
+</div>
+
+<!-- TAGS -->
+<div class="tags-row" style="padding-top:56px">
+  <div class="big-tag bt-accent">МЫ</div>
+  <div class="bt-img">🌊</div>
+  <div class="big-tag bt-dark">ПРОИЗВОДИТЕЛИ</div>
+  <div class="bt-img">⚓</div>
+  <div class="big-tag bt-black">ВЕДУЩИЕ</div>
+  <div class="bt-img">🏗️</div>
+  <div class="big-tag bt-dark">К РЕЗУЛЬТАТУ</div>
+</div>
+
+<!-- SERVICES -->
+<div class="services-section" id="services">
+  <h2>Наши услуги</h2>
+  <div class="services-grid">
+
+    <div class="service-card sc-dark">
+      <div class="sc-top">
+        <div class="sc-chips">
+          <span class="sc-chip">Проектирование</span>
+          <span class="sc-chip sc-chip-accent">•</span>
+          <span class="sc-chip">Монтаж</span>
+        </div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">⚙️</div>
-        <div class="feature-title">Индивидуальные проекты</div>
-        <div class="feature-desc">Разрабатываем под любые задачи: пристани, дебаркадеры, плавучие дома, промышленные платформы.</div>
+      <div class="sc-img">🏗️</div>
+      <div class="sc-bottom">
+        <div class="sc-title">Понтонные причалы</div>
+        <div class="sc-desc">Полный цикл: от проекта до сдачи причального комплекса под ключ.</div>
+        <button class="btn-sc btn-sc-dark">ОСТАВИТЬ ЗАЯВКУ <span>→</span></button>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🛡️</div>
-        <div class="feature-title">Гарантия 10 лет</div>
-        <div class="feature-desc">Предоставляем расширенную гарантию на все конструкции. Сервисное обслуживание по всей России.</div>
+    </div>
+
+    <div class="service-card sc-accent">
+      <div class="sc-top">
+        <div class="sc-chips">
+          <span class="sc-chip" style="background:rgba(0,0,0,.15);color:rgba(0,0,0,.7)">Модульные</span>
+        </div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🌊</div>
-        <div class="feature-title">Все типы водоёмов</div>
-        <div class="feature-desc">Проектируем для рек, озёр, морей. Учитываем ледовую нагрузку, течение, волнение и сезонность.</div>
+      <div class="sc-img">🌊</div>
+      <div class="sc-bottom">
+        <div class="sc-title dark">Плавучие модули</div>
+        <div class="sc-desc dark">Модули серий М-300 — М-900 для любых задач на воде.</div>
+        <button class="btn-sc btn-sc-light">ОСТАВИТЬ ЗАЯВКУ <span>→</span></button>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🚀</div>
-        <div class="feature-title">Быстрый монтаж</div>
-        <div class="feature-desc">Модульная система позволяет разворачивать объекты в 3–5 раз быстрее традиционных технологий.</div>
+    </div>
+
+    <div class="service-card sc-mid">
+      <div class="sc-top"></div>
+      <div class="sc-img">🏠</div>
+      <div class="sc-bottom">
+        <div class="sc-title">Плавучие дома</div>
+        <div class="sc-desc">Разработка и производство жилых и коммерческих объектов на воде.</div>
+        <button class="btn-sc btn-sc-dark">ОСТАВИТЬ ЗАЯВКУ <span>→</span></button>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">♻️</div>
-        <div class="feature-title">Экологичность</div>
-        <div class="feature-desc">Используем материалы, безвредные для водных экосистем. Сертификат экологической безопасности.</div>
+    </div>
+
+    <div class="service-card sc-gray">
+      <div class="sc-top"></div>
+      <div class="sc-img">🏭</div>
+      <div class="sc-bottom">
+        <div class="sc-title">Промплатформы</div>
+        <div class="sc-desc">Тяжёлые платформы для добычи, строительства и инфраструктуры.</div>
+        <button class="btn-sc btn-sc-dark">ОСТАВИТЬ ЗАЯВКУ <span>→</span></button>
       </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATALOG -->
+<div class="catalog-section" id="catalog">
+  <div class="catalog-header">
+    <div>
+      <div style="font-size:13px;color:var(--gray);margin-bottom:8px">Вся продукция в наличии</div>
+      <h2>Каталог продукции</h2>
+    </div>
+    <div class="catalog-filters">
+      <button class="filter-btn active">Все</button>
+      <button class="filter-btn">Модули</button>
+      <button class="filter-btn">Снаряжение</button>
+      <button class="filter-btn">Крепёж</button>
     </div>
   </div>
-</section>
+  <div class="catalog-grid">
 
-<!-- PRODUCTS -->
-<section class="products section" id="products">
-  <div class="container">
-    <span class="section-tag">Продукция</span>
-    <h2 class="section-title">Наши решения</h2>
-    <p class="section-sub">От компактных причальных понтонов до масштабных плавучих платформ — найдём решение для вашей задачи.</p>
-    <div class="products-grid">
-
-      <div class="product-card">
-        <div class="product-img pi-1">
-          <div class="product-img-icon">⛵</div>
-          <span class="product-tag">Популярное</span>
-        </div>
-        <div class="product-body">
-          <div class="product-name">Причальный понтон</div>
-          <div class="product-desc">Модульная понтонная пристань для яхт, катеров и лодок. Антискользящее покрытие, нержавеющие крепления.</div>
-          <div class="product-specs">
-            <span class="spec-chip">до 5 т/м²</span>
-            <span class="spec-chip">от 6×2 м</span>
-            <span class="spec-chip">HDPE</span>
-          </div>
-          <div class="product-price">
-            <div>
-              <div class="price-val">от 85 000 ₽</div>
-              <div class="price-label">за модуль</div>
-            </div>
-            <a href="#contact" class="btn btn-dark btn-product">Заказать</a>
-          </div>
-        </div>
+    <!-- М-320 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🟦</div>
       </div>
-
-      <div class="product-card">
-        <div class="product-img pi-2">
-          <div class="product-img-icon">🏠</div>
-          <span class="product-tag">Новинка</span>
-        </div>
-        <div class="product-body">
-          <div class="product-name">Плавучий модуль</div>
-          <div class="product-desc">Универсальный плавучий модуль для жилых, коммерческих и рекреационных объектов на воде.</div>
-          <div class="product-specs">
-            <span class="spec-chip">до 50 т</span>
-            <span class="spec-chip">от 12×6 м</span>
-            <span class="spec-chip">Сталь/HDPE</span>
-          </div>
-          <div class="product-price">
-            <div>
-              <div class="price-val">от 420 000 ₽</div>
-              <div class="price-label">за секцию</div>
-            </div>
-            <a href="#contact" class="btn btn-dark btn-product">Заказать</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="product-card">
-        <div class="product-img pi-3">
-          <div class="product-img-icon">🏭</div>
-        </div>
-        <div class="product-body">
-          <div class="product-name">Промышленная платформа</div>
-          <div class="product-desc">Стационарные и самоходные платформы для добычи, строительства и технического обслуживания.</div>
-          <div class="product-specs">
-            <span class="spec-chip">до 500 т</span>
-            <span class="spec-chip">Под заказ</span>
-            <span class="spec-chip">РС/РРР</span>
-          </div>
-          <div class="product-price">
-            <div>
-              <div class="price-val">По запросу</div>
-              <div class="price-label">индивидуально</div>
-            </div>
-            <a href="#contact" class="btn btn-dark btn-product">Запрос</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section class="how section" id="how">
-  <div class="container">
-    <div style="text-align:center;margin-bottom:60px">
-      <span class="section-tag">Процесс</span>
-      <h2 class="section-title">Как мы работаем</h2>
-      <p class="section-sub" style="margin:0 auto">От первого звонка до сдачи объекта — прозрачный процесс на каждом этапе.</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-title">Заявка и консультация</div>
-        <div class="step-desc">Обсуждаем задачу, водоём, нагрузки и бюджет. Отвечаем в течение 2 часов.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-title">Проектирование</div>
-        <div class="step-desc">Разрабатываем техническую документацию и 3D-модель. Согласование с заказчиком.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-title">Производство</div>
-        <div class="step-desc">Изготовляем на собственном заводе. Контроль качества и заводские испытания.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-title">Монтаж и сдача</div>
-        <div class="step-desc">Доставляем и устанавливаем на месте. Обучение персонала и гарантийное обслуживание.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MATERIALS -->
-<section class="materials section">
-  <div class="container">
-    <div class="materials-grid">
-      <div>
-        <span class="section-tag" style="background:rgba(0,200,224,.15);color:var(--cyan)">Материалы</span>
-        <h2 class="section-title">Только проверенные материалы</h2>
-        <p class="section-sub">Каждый элемент конструкции выбирается с учётом условий эксплуатации и нормативных требований.</p>
-        <ul class="mat-list">
-          <li class="mat-item">
-            <div class="mat-icon">🧪</div>
-            <div>
-              <div class="mat-title">HDPE (высокопрочный полиэтилен)</div>
-              <div class="mat-desc">Устойчив к UV, химически инертен, не ржавеет. Срок службы — более 50 лет.</div>
-            </div>
-          </li>
-          <li class="mat-item">
-            <div class="mat-icon">⚙️</div>
-            <div>
-              <div class="mat-title">Конструкционная сталь S355</div>
-              <div class="mat-desc">Высокопрочная сталь с антикоррозийным покрытием для несущих конструкций.</div>
-            </div>
-          </li>
-          <li class="mat-item">
-            <div class="mat-icon">🛡️</div>
-            <div>
-              <div class="mat-title">Морская нержавейка AISI 316L</div>
-              <div class="mat-desc">Для всей фурнитуры и крепежа — максимальная стойкость к солёной воде.</div>
-            </div>
-          </li>
-        </ul>
-      </div>
-      <div class="mat-visual">
-        <div class="mat-stat">
-          <div class="ms-val">50+</div>
-          <div class="ms-label">лет срок службы HDPE</div>
-        </div>
-        <div class="mat-stat">
-          <div class="ms-val">5т</div>
-          <div class="ms-label">нагрузка на м²</div>
-        </div>
-        <div class="mat-stat">
-          <div class="ms-val">−40°</div>
-          <div class="ms-label">минимальная температура</div>
-        </div>
-        <div class="mat-stat">
-          <div class="ms-val">РС</div>
-          <div class="ms-label">Регистр Судоходства</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TESTIMONIALS -->
-<section class="testimonials section" id="testimonials">
-  <div class="container">
-    <div style="text-align:center">
-      <span class="section-tag">Отзывы</span>
-      <h2 class="section-title">Нам доверяют</h2>
-      <p class="section-sub" style="margin:0 auto 48px">Более 500 реализованных объектов по всей России и странам СНГ.</p>
-    </div>
-    <div class="testi-grid">
-      <div class="testi-card">
-        <div class="stars">★★★★★</div>
-        <p class="testi-text">«Заказали причальный комплекс для яхт-клуба. Проект сдан в срок, качество на высшем уровне. Эксплуатируем 4 года — никаких нареканий.»</p>
-        <div class="testi-author">
-          <div class="testi-av av-1">А</div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль плавучести М-320</div>
+        <div class="cc-specs">Длина: 1000мм · Ширина: 500мм<br/>Высота: 320мм · Вес: 16кг<br/>Грузоподъёмность: 140кг</div>
+        <div class="cc-footer">
           <div>
-            <div class="testi-name">Алексей Воронов</div>
-            <div class="testi-pos">Директор яхт-клуба «Маяк», Сочи</div>
+            <div class="cc-price">10 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
           </div>
-        </div>
-      </div>
-      <div class="testi-card">
-        <div class="stars">★★★★★</div>
-        <p class="testi-text">«Нужна была промышленная платформа под буровое оборудование. PontonPro разработали проект с нуля, всё прошло согласование в РС с первого раза.»</p>
-        <div class="testi-author">
-          <div class="testi-av av-2">М</div>
-          <div>
-            <div class="testi-name">Михаил Серов</div>
-            <div class="testi-pos">Гл. инженер, ООО «НефтеГазСтрой»</div>
-          </div>
-        </div>
-      </div>
-      <div class="testi-card">
-        <div class="stars">★★★★★</div>
-        <p class="testi-text">«Плавучие модули для туристического комплекса на Байкале. Конструкции пережили уже три зимы, никаких проблем с ледовой нагрузкой.»</p>
-        <div class="testi-author">
-          <div class="testi-av av-3">Е</div>
-          <div>
-            <div class="testi-name">Екатерина Лим</div>
-            <div class="testi-pos">Владелец «Байкал Резорт»</div>
-          </div>
+          <div class="btn-cc">→</div>
         </div>
       </div>
     </div>
-  </div>
-</section>
 
-<!-- CTA -->
-<section class="cta-section" id="contact">
-  <div class="container" style="position:relative;z-index:1">
-    <h2 class="cta-title">Готовы обсудить ваш проект?</h2>
-    <p class="cta-sub">Получите бесплатный расчёт стоимости в течение 24 часов</p>
-    <div class="cta-btns">
-      <a href="tel:+78001234567" class="btn btn-primary" style="font-size:16px;padding:16px 36px">
-        📞 +7 (800) 123-45-67
-      </a>
-      <a href="mailto:info@pontonpro.ru" class="btn btn-outline" style="font-size:16px;padding:16px 36px">
-        ✉️ Написать письмо
-      </a>
+    <!-- М-300 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🟦</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль плавучести М-300</div>
+        <div class="cc-specs">Длина: 1100мм · Ширина: 500мм<br/>Высота: 300мм · Вес: 14кг<br/>Грузоподъёмность: 130кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">10 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
     </div>
-    <div class="cta-trust">
-      <div class="trust-item"><span>✓</span> Бесплатная консультация</div>
-      <div class="trust-item"><span>✓</span> Расчёт за 24 часа</div>
-      <div class="trust-item"><span>✓</span> Доставка по России</div>
-      <div class="trust-item"><span>✓</span> Гарантия 10 лет</div>
+
+    <!-- М-400 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner" style="color:#00aaff">🔷</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль плавучести М-400</div>
+        <div class="cc-specs">Длина: 1000мм · Ширина: 500мм<br/>Высота: 400мм · Вес: 19кг<br/>Грузоподъёмность: 200кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">12 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- М-500 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🟦</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль плавучести М-500</div>
+        <div class="cc-specs">Длина: 1000мм · Ширина: 600мм<br/>Высота: 500мм · Вес: 23кг<br/>Грузоподъёмность: 250кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">12 500 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- М-500 (750) -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🟦</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль плавучести М-500</div>
+        <div class="cc-specs">Длина: 750мм · Ширина: 550мм<br/>Высота: 500мм · Вес: 20кг<br/>Грузоподъёмность: 250кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">13 500 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- М-700 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔵</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль плавучести М-700</div>
+        <div class="cc-specs">Длина: 700мм · Ширина: 700мм<br/>Высота: 700мм · Вес: 29кг<br/>Грузоподъёмность: 350кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">14 500 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Гэннифер М-700 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔵</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль «Тоннифер» М-700</div>
+        <div class="cc-specs">Длина: 1200мм · Ширина: 750мм<br/>Высота: 700мм · Вес: 35кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">17 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- М-900S -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔷</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль М-900S</div>
+        <div class="cc-specs">Длина: 1100мм · Ширина: 750мм<br/>Высота: 355мм · Вес: 32кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">16 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- М-900 Туннель -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔷</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль «ТоннельN» полости</div>
+        <div class="cc-specs">Длина: 750×700мм · Ширина: 550мм<br/>Высота: — · Вес: 60кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">16 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- М-900 Плавучесть -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔵</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Плавучесть М-900</div>
+        <div class="cc-specs">Длина: 880мм · Ширина: 1150мм<br/>Высота: 860мм · Вес: 36кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">17 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Носовой М-900 -->
+    <div class="catalog-card">
+      <div class="cc-img">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔵</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Плавучесть М-900 Носовой</div>
+        <div class="cc-specs">Длина: 1150мм · Ширина: 1400мм<br/>Высота: 860мм</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">16 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Направляющая -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a2a1a,#1a4a2a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔩</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Направляющая для стоек</div>
+        <div class="cc-specs">Для береговой стойки<br/>Металл, оцинкованный</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">8 900 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Клет -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a1a2a,#2a2a4a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">📦</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Клет без крепления (пластик)</div>
+        <div class="cc-specs">Пластиковый причальный клет<br/>Без крепежных элементов</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">3 500 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Стойка береговая -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a2a1a,#0a3a2a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🏗️</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Стойка берегового ограждения</div>
+        <div class="cc-specs">Материал: сталь<br/>Комплект: нижний и верхний элементы<br/>LLDPE, шпилька, гайки, шайбы</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">1 400 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Стойка лесного -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a2a1a,#0a3a2a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🏗️</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Стойка лесного ограждения</div>
+        <div class="cc-specs">Материал: сталь<br/>Комплект: нижний и верхний элементы<br/>LLDPE, шпилька, гайки, шайбы</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">1 600 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Крепление секций -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a1a2a,#1a2a3a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔧</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Комплект крепления секций</div>
+        <div class="cc-specs">Для сборки секций Комплект Б<br/>Элементы LLDPE, оцинк. сталь<br/>Вес: 1кг</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">700 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Крепление модулей -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a1a2a,#1a2a3a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔧</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Комплект крепления модулей</div>
+        <div class="cc-specs">Для сборки модулей между собой<br/>Элементы LLDPE, оцинк. сталь<br/>Размер: 400×400×90</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">600 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модульный цемент -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#0a2a3a,#0a4a6a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🔵</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модульный цемент полый</div>
+        <div class="cc-specs">Материал: LLDPE<br/>Грузоподъёмность: 500кг/м²<br/>min 600кг · Размер: 2000×1000×800</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">20 000 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Понтонный под насос -->
+    <div class="catalog-card">
+      <div class="cc-img" style="background:linear-gradient(135deg,#1a2a0a,#2a4a0a)">
+        <div class="cc-img-bg"></div>
+        <div class="cc-img-inner">🟩</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-name">Модуль понтонный под насос «МPL 7»</div>
+        <div class="cc-specs">Специальный понтонный модуль<br/>для установки насосного оборудования</div>
+        <div class="cc-footer">
+          <div>
+            <div class="cc-price">22 580 ₽</div>
+            <div class="cc-price-label">за штуку</div>
+          </div>
+          <div class="btn-cc">→</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EVENTS -->
+<div class="events-section" id="contact">
+  <h2>Мероприятия для партнёров на 2024</h2>
+  <div class="events-layout">
+    <div>
+      <table class="events-table">
+        <thead>
+          <tr>
+            <th style="width:180px">Мероприятие</th>
+            <th>Описание</th>
+            <th style="width:100px">Дата</th>
+            <th style="width:48px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="et-name">Цифровой рост</div></td>
+            <td><div class="et-desc">Обзор новейших стратегий для роста бизнеса в водной индустрии</div></td>
+            <td><div class="et-date">12/03/24</div></td>
+            <td><div class="et-arrow">→</div></td>
+          </tr>
+          <tr>
+            <td><div class="et-name">Выставка успеха</div></td>
+            <td><div class="et-desc">Конференция, посвящённая успешным кейсам продвижения в онлайн-среде</div></td>
+            <td><div class="et-date">29/05/24</div></td>
+            <td><div class="et-arrow">→</div></td>
+          </tr>
+          <tr>
+            <td><div class="et-name">Мастер-класс «Бизнес»</div></td>
+            <td><div class="et-desc">Класс для бизнесменов, желающих глубже понять механизмы интернет-продвижения</div></td>
+            <td><div class="et-date">06/06/24</div></td>
+            <td><div class="et-arrow">→</div></td>
+          </tr>
+          <tr>
+            <td><div class="et-name">Форум инноваторов</div></td>
+            <td><div class="et-desc">Форум, на котором обсуждаются тренды в области технологий плавучих конструкций</div></td>
+            <td><div class="et-date">18/08/24</div></td>
+            <td><div class="et-arrow">→</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="events-side-card">
+      <div class="esc-img">🚢</div>
+      <div class="esc-body">
+        <div class="esc-tag">↗ Новинка</div>
+        <div class="esc-title">Новые модели 2024</div>
+        <div class="esc-desc">PontonPro подготовил ряд новых решений для продвижения бизнеса в Интернете</div>
+      </div>
     </div>
   </div>
-</section>
+</div>
+
+<!-- SUBSCRIBE -->
+<div class="subscribe-section">
+  <div class="subscribe-inner">
+    <div>
+      <div class="sub-news-tag">Новости</div>
+      <h3>Подпишись на нас, чтобы узнать больше о том, как мы можем помочь вашему бизнесу</h3>
+    </div>
+    <div class="sub-form">
+      <input class="sub-input" type="email" placeholder="Введите e-mail"/>
+      <button class="btn-accent">Подписаться →</button>
+    </div>
+  </div>
+</div>
 
 <!-- FOOTER -->
 <footer>
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <div class="footer-logo">⚓ PontonPro</div>
-        <div class="footer-tagline">Производство и поставка плавучих понтонов и модулей с 2009 года. Работаем по всей России и СНГ.</div>
-        <div class="social-links" style="margin-top:20px">
-          <div class="social-link">📘</div>
-          <div class="social-link">📸</div>
-          <div class="social-link">💬</div>
-          <div class="social-link">▶️</div>
-        </div>
-      </div>
-      <div>
-        <div class="footer-col-title">Продукция</div>
-        <ul class="footer-links">
-          <li><a href="#">Причальные понтоны</a></li>
-          <li><a href="#">Плавучие модули</a></li>
-          <li><a href="#">Промплатформы</a></li>
-          <li><a href="#">Дебаркадеры</a></li>
-          <li><a href="#">Плавучие дома</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Компания</div>
-        <ul class="footer-links">
-          <li><a href="#">О нас</a></li>
-          <li><a href="#">Производство</a></li>
-          <li><a href="#">Сертификаты</a></li>
-          <li><a href="#">Проекты</a></li>
-          <li><a href="#">Карьера</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Контакты</div>
-        <ul class="footer-links">
-          <li><a href="#">+7 (800) 123-45-67</a></li>
-          <li><a href="#">info@pontonpro.ru</a></li>
-          <li><a href="#">Москва, ул. Причальная, 1</a></li>
-          <li><a href="#">Пн–Пт 9:00–18:00</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© 2026 PontonPro. Все права защищены.</span>
-      <span>Политика конфиденциальности · Оферта</span>
+  <div class="footer-inner">
+    <div class="footer-copy">©2024, All Right Reserved</div>
+    <div class="footer-logo-sm">⊹ PontonPro</div>
+    <div class="footer-socials">
+      <a href="#" class="social-pill">Telegram</a>
+      <a href="#" class="social-pill">ВКонтакте</a>
+      <a href="#" class="social-pill">Instagram</a>
     </div>
   </div>
 </footer>
+
+<script>
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
 
 </body>
 </html>
